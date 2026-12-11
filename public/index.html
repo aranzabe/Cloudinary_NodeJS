@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subir archivos - express-fileupload</title>
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --border: #dbe2ea;
+            --ok: #166534;
+            --error: #b91c1c;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.4;
+        }
+        .container {
+            max-width: 960px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h1 { margin: 0 0 8px; font-size: 1.8rem; }
+        .subtitle { margin: 0 0 24px; color: var(--muted); }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        }
+        .card h2 { margin: 0 0 16px; font-size: 1.1rem; }
+        .upload-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        input[type="file"] { display: none; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .btn:hover { background: #f3f4f6; }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .file-name {
+            color: var(--muted);
+            font-size: 0.95rem;
+            min-width: 180px;
+            flex: 1;
+        }
+        .file-name.selected { color: var(--text); }
+        .status {
+            margin-top: 14px;
+            min-height: 1.2em;
+            font-size: 0.95rem;
+        }
+        .status.ok { color: var(--ok); }
+        .status.error { color: var(--error); }
+        .preview {
+            margin-top: 16px;
+            display: none;
+        }
+        .preview img {
+            max-width: 280px;
+            max-height: 220px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: block;
+        }
+        .preview-label {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .gallery-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fafafa;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+            background: #eef2f7;
+        }
+        .gallery-item .caption {
+            padding: 10px;
+            font-size: 0.8rem;
+            color: var(--muted);
+            word-break: break-all;
+        }
+        .empty {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Subida de archivos</h1>
+        <p class="subtitle">Ejemplo didáctico con <strong>express-fileupload</strong> en Node.js</p>
+
+        <div class="card">
+            <h2>Subir una imagen</h2>
+            <div class="upload-row">
+                <input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg,image/gif">
+                <button type="button" class="btn" id="btnExaminar">Examinar...</button>
+                <span class="file-name" id="fileName">Ningún archivo seleccionado</span>
+                <button type="button" class="btn btn-primary" id="btnSubir">Subir archivo</button>
+            </div>
+            <div class="status" id="status"></div>
+            <div class="preview" id="preview">
+                <div class="preview-label">Vista previa:</div>
+                <img id="previewImg" src="" alt="Vista previa">
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Imágenes en Cloudinary</h2>
+            <p class="subtitle" style="margin-bottom:16px;">Imágenes de ejemplo y las que vayas subiendo.</p>
+            <div class="gallery" id="gallery"></div>
+        </div>
+    </div>
+
+    <script>
+        const imagenesHardcodeadas = [
+            'https://res.cloudinary.com/dtwtm70cj/image/upload/v1796838445/app/perfiles/kmi0jvzxxrutknp3zixe.jpg',
+            'https://res.cloudinary.com/dtwtm70cj/image/upload/v1793276971/laravel/rzvpjsdeij5dt58zoxil.jpg',
+            'https://res.cloudinary.com/dtwtm70cj/image/upload/v1793276920/laravel/vmpfudnc7dlvl13ed6u4.jpg',
+            'https://res.cloudinary.com/dtwtm70cj/image/upload/v1706004498/imgs/fzdcs75lixqojsp5tgf3.jpg'
+        ];
+
+        const fileInput = document.getElementById('fileInput');
+        const btnExaminar = document.getElementById('btnExaminar');
+        const btnSubir = document.getElementById('btnSubir');
+        const fileName = document.getElementById('fileName');
+        const statusEl = document.getElementById('status');
+        const preview = document.getElementById('preview');
+        const previewImg = document.getElementById('previewImg');
+        const gallery = document.getElementById('gallery');
+
+        function mostrarEstado(mensaje, tipo) {
+            statusEl.textContent = mensaje;
+            statusEl.className = 'status ' + (tipo || '');
+        }
+
+        function resolverSrc(imagen) {
+            if (/^https?:\/\//i.test(imagen)) return imagen;
+            return '/uploads/imgs/' + encodeURIComponent(imagen);
+        }
+
+        function renderGaleria(imagenes) {
+            if (!imagenes.length) {
+                gallery.innerHTML = '<p class="empty">No hay imágenes para mostrar.</p>';
+                return;
+            }
+            gallery.innerHTML = imagenes.map(function (imagen) {
+                const src = resolverSrc(imagen);
+                return '<div class="gallery-item">' +
+                    '<img src="' + src + '" alt="imagen subida" loading="lazy">' +
+                    '<div class="caption"><a href="' + src + '" target="_blank" rel="noopener noreferrer">' + imagen + '</a></div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        btnExaminar.addEventListener('click', function () {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', function () {
+            const file = fileInput.files[0];
+            if (file) {
+                fileName.textContent = file.name;
+                fileName.classList.add('selected');
+                previewImg.src = URL.createObjectURL(file);
+                preview.style.display = 'block';
+            } else {
+                fileName.textContent = 'Ningún archivo seleccionado';
+                fileName.classList.remove('selected');
+                preview.style.display = 'none';
+                previewImg.src = '';
+            }
+        });
+
+        btnSubir.addEventListener('click', function () {
+            const file = fileInput.files[0];
+            if (!file) {
+                mostrarEstado('Selecciona un archivo antes de subirlo.', 'error');
+                return;
+            }
+
+            const formdata = new FormData();
+            formdata.append("archivo", fileInput.files[0], file.name);
+
+            const requestOptions = {
+                method: "POST",
+                body: formdata,
+                redirect: "follow"
+            };
+
+            btnSubir.disabled = true;
+
+            fetch("http://127.0.0.1:9090/api/uploads", requestOptions)
+                .then((response) => response.text().then((result) => ({ ok: response.ok, status: response.status, result })))
+                .then(({ ok, status, result }) => {
+                    console.log('Respuesta servidor:', status, result);
+
+                    if (!result) {
+                        throw new Error('Respuesta vacía del servidor (HTTP ' + status + '). ¿Está corriendo el servidor en el puerto 9090?');
+                    }
+
+                    let data;
+                    try {
+                        data = JSON.parse(result);
+                    } catch {
+                        throw new Error('Respuesta no JSON (HTTP ' + status + '): ' + result.slice(0, 120));
+                    }
+
+                    if (!ok || data.msg) {
+                        const msg = typeof data.msg === 'string' ? data.msg : JSON.stringify(data.msg);
+                        throw new Error(msg || ('Error HTTP ' + status));
+                    }
+
+                    const urlImagen = data.secure_url;
+                    if (!urlImagen) {
+                        throw new Error('La subida fue correcta, pero el servidor no devolvió secure_url.');
+                    }
+
+                    mostrarEstado('Archivo subido correctamente: ' + urlImagen, 'ok');
+                    previewImg.src = urlImagen;
+                    preview.style.display = 'block';
+
+                    if (imagenesHardcodeadas.indexOf(urlImagen) === -1) {
+                        imagenesHardcodeadas.unshift(urlImagen);
+                        renderGaleria(imagenesHardcodeadas);
+                    }
+
+                    fileInput.value = '';
+                    fileName.textContent = 'Ningún archivo seleccionado';
+                    fileName.classList.remove('selected');
+                })
+                .catch((error) => {
+                    console.error(error);
+                    mostrarEstado('Error: ' + (error && error.message ? error.message : String(error)), 'error');
+                })
+                .finally(() => {
+                    btnSubir.disabled = false;
+                });
+        });
+
+        renderGaleria(imagenesHardcodeadas);
+    </script>
+</body>
+</html>

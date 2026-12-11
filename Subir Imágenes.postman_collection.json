@@ -1,0 +1,235 @@
+{
+  "info": {
+    "_postman_id": "7f9aef09-7c05-4430-92fa-01bf8d56cd98",
+    "name": "Subir Imágenes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "14427278"
+  },
+  "item": [
+    {
+      "name": "Delete Local",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache",
+            "type": "text"
+          },
+          {
+            "key": "Postman-Token",
+            "value": "<calculated when request is sent>",
+            "type": "text"
+          },
+          {
+            "key": "Host",
+            "value": "<calculated when request is sent>",
+            "type": "text"
+          },
+          {
+            "key": "User-Agent",
+            "value": "PostmanRuntime/7.39.1",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "*/*",
+            "type": "text"
+          },
+          {
+            "key": "Accept-Encoding",
+            "value": "gzip, deflate, br",
+            "type": "text"
+          },
+          {
+            "key": "Connection",
+            "value": "keep-alive",
+            "type": "text"
+          },
+          {
+            "key": "",
+            "value": "",
+            "type": "text",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "image",
+              "type": "file",
+              "id": 0,
+              "fileUploadError": "",
+              "src": "/Users/usuario/Desktop/Gandalf.jpg"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://127.0.0.1:9090/api/uploads/7668d7e4-fa58-421c-9746-155d69840e67",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "9090",
+          "path": [
+            "api",
+            "uploads",
+            "7668d7e4-fa58-421c-9746-155d69840e67"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Cloudinary",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache",
+            "type": "text"
+          },
+          {
+            "key": "Postman-Token",
+            "value": "<calculated when request is sent>",
+            "type": "text"
+          },
+          {
+            "key": "Host",
+            "value": "<calculated when request is sent>",
+            "type": "text"
+          },
+          {
+            "key": "User-Agent",
+            "value": "PostmanRuntime/7.39.1",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "*/*",
+            "type": "text"
+          },
+          {
+            "key": "Accept-Encoding",
+            "value": "gzip, deflate, br",
+            "type": "text"
+          },
+          {
+            "key": "Connection",
+            "value": "keep-alive",
+            "type": "text"
+          },
+          {
+            "key": "",
+            "value": "",
+            "type": "text",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "image",
+              "type": "file",
+              "id": 0,
+              "fileUploadError": "",
+              "src": "/Users/usuario/Desktop/Gandalf.jpg"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://127.0.0.1:9090/api/uploads/aqv8yijigcigglfj5c2m",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "9090",
+          "path": [
+            "api",
+            "uploads",
+            "aqv8yijigcigglfj5c2m"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Subir Local",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "archivo",
+              "type": "file",
+              "src": [
+                "/Users/usuario/Pictures/imagenesSubir/Hogwarts.jpg"
+              ]
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://127.0.0.1:9090/api/uploads",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "9090",
+          "path": [
+            "api",
+            "uploads"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Subir Cloudinary",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "archivo",
+              "type": "file",
+              "uuid": "90d6f26c-1ec8-41b5-8085-4857ca2c7fca",
+              "src": "/Users/usuario/Desktop/DWEBS 25 26/Node/Ejemplos/SubirArchivos/imagenesSubir/Spock.jpg"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://127.0.0.1:9090/api/uploads",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "9090",
+          "path": [
+            "api",
+            "uploads"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
